@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ store.nama_toko }} - Toko Batik</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/toko_detail.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-global.css') }}" />
+  </head>
+  <body>
+    <header class="main-header">
+      <div class="logo-title-group">
+        <a href="{{ url_for('katalog') }}" class="logo">
+          <img src="{{ url_for('static', filename='logo/logobatik.png') }}" alt="Logo Batik Tanjung Bumi" />
+        </a>
+        <h1 class="header-title">E-Katalog Batik</h1>
+      </div>
+      <nav>
+        <button class="hamburger-menu" id="hamburger-btn" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <ul id="nav-links">
+          <li><a href="{{ url_for('katalog') }}">Produk Kami</a></li>
+          <li><a href="{{ url_for('kontak') }}">Kontak</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="container">
+      <a href="{{ url_for('katalog') }}" class="back-button">← Kembali ke Katalog</a>
+
+      <div class="store-header">
+        <h1>{{ store.nama_toko }}</h1>
+        <p>{{ store.alamat_toko or 'Alamat tidak tersedia' }}</p>
+      </div>
+
+      {% if batiks %}
+      <div class="catalog-grid">
+        {% for batik in batiks %}
+        <div class="batik-card">
+          <a href="{{ url_for('detail_batik', nama_motif=slugify(batik.nama_motif)) }}">
+            <img src="{{ url_for('static', filename='image/' + batik.image_url) }}" alt="Gambar {{ batik.nama_motif }}" />
+          </a>
+          <div class="batik-card-info">
+            <h3>{{ batik.nama_motif }}</h3>
+            <p><strong>Bahan:</strong> {{ batik.bahan_kain }}</p>
+            <p><strong>Peruntukan:</strong> {{ batik.peruntukan }}</p>
+            <p class="price">Rp {{ "{:,.0f}".format(batik.harga) }}</p>
+            <div class="card-actions">
+              <a href="{{ url_for('detail_batik', nama_motif=slugify(batik.nama_motif)) }}" class="action-button shopee-button">Lihat Detail</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="text-align: center; color: #666; font-size: 1.2em">Belum ada produk di toko ini.</p>
+      {% endif %}
+    </div>
+
+    <script>
+      const hamburgerBtn = document.getElementById("hamburger-btn");
+      const navLinks = document.getElementById("nav-links");
+      hamburgerBtn.addEventListener("click", () => {
+        navLinks.classList.toggle("active");
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Superadmin Produk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/plugins/fontawesome-free/css/all.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/dist/css/adminlte.min.css') }}" />
+    <style>
+      .product-card {
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+        height: 100%;
+      }
+
+      .product-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: #f8f9fa;
+      }
+
+      .product-body {
+        padding: 14px;
+      }
+
+      .product-name {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #343a40;
+      }
+
+      .product-meta {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+      }
+
+      .product-store {
+        font-size: 0.875rem;
+        color: #495057;
+        margin-bottom: 8px;
+      }
+
+      .product-price {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #28a745;
+      }
+
+      .empty-state {
+        text-align: center;
+        color: #6c757d;
+        padding: 30px 0;
+      }
+
+      @media (max-width: 768px) {
+        .product-image {
+          height: 170px;
+        }
+      }
+    </style>
+  </head>
+  <body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+      <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+          </li>
+          <li class="nav-item d-none d-sm-inline-block">
+            <span class="nav-link">Superadmin Panel</span>
+          </li>
+        </ul>
+        <ul class="navbar-nav ml-auto">
+          <li class="nav-item d-none d-sm-inline-block">
+            <span class="nav-link">Halo, {{ session.username }}</span>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+          </li>
+        </ul>
+      </nav>
+
+      <aside class="main-sidebar sidebar-dark-primary elevation-4">
+        <a href="{{ url_for('superadmin_dashboard') }}" class="brand-link">
+          <img src="{{ url_for('static', filename='logo/logobatik.png') }}" alt="Logo" class="brand-image img-circle elevation-3" style="opacity: 0.8" />
+          <span class="brand-text font-weight-light">Superadmin</span>
+        </a>
+        <div class="sidebar">
+          <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+              <li class="nav-item">
+                <a href="{{ url_for('superadmin_dashboard') }}" class="nav-link {% if active_menu == 'dashboard' %}active{% endif %}">
+                  <i class="nav-icon fas fa-tachometer-alt"></i>
+                  <p>Dashboard</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{ url_for('superadmin_admins') }}" class="nav-link {% if active_menu == 'admins' %}active{% endif %}">
+                  <i class="nav-icon fas fa-users"></i>
+                  <p>Daftar Admin</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{ url_for('superadmin_products') }}" class="nav-link {% if active_menu == 'products' %}active{% endif %}">
+                  <i class="nav-icon fas fa-tshirt"></i>
+                  <p>Produk</p>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="content-wrapper">
+        <section class="content-header">
+          <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap">
+            <h1 class="m-0">Daftar Produk</h1>
+          </div>
+        </section>
+
+        <section class="content">
+          <div class="container-fluid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-tools" style="max-width: 320px; width: 100%">
+                  <div class="input-group input-group-sm">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Cari produk atau toko..." onkeyup="searchCards()" />
+                    <div class="input-group-append">
+                      <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-body">
+                {% if products %}
+                <div class="row" id="productsGrid">
+                  {% for product in products %}
+                  <div class="col-lg-4 col-md-6 col-12 mb-3 product-item" data-name="{{ (product.nama_motif or '')|lower }}" data-store="{{ (product.nama_toko or '')|lower }}">
+                    <div class="product-card">
+                      {% if product.image_url %}
+                      <img src="{{ url_for('static', filename='image/' + product.image_url) }}" alt="{{ product.nama_motif }}" class="product-image" />
+                      {% else %}
+                      <img src="{{ url_for('static', filename='image/default.jpg') }}" alt="{{ product.nama_motif }}" class="product-image" />
+                      {% endif %}
+                      <div class="product-body">
+                        <div class="product-name">{{ product.nama_motif }}</div>
+                        <div class="product-meta">{{ product.bahan_kain or '-' }} • {{ product.peruntukan or '-' }}</div>
+                        <div class="product-store"><i class="fas fa-store mr-1"></i>{{ product.nama_toko or '-' }}</div>
+                        <div class="product-price">Rp {{ "{:,.0f}".format(product.harga) if product.harga is not none else '-' }}</div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+                <div id="emptySearchState" class="empty-state" style="display: none">Produk tidak ditemukan</div>
+                {% else %}
+                <div class="empty-state">Belum ada data produk</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='adminlte/plugins/jquery/jquery.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='adminlte/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='adminlte/dist/js/adminlte.min.js') }}"></script>
+    <script>
+      function searchCards() {
+        const input = document.getElementById("searchInput");
+        const filter = input.value.toLowerCase();
+        const cards = document.querySelectorAll(".product-item");
+        const emptySearchState = document.getElementById("emptySearchState");
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const productName = card.getAttribute("data-name") || "";
+          const storeName = card.getAttribute("data-store") || "";
+          const isMatch = productName.includes(filter) || storeName.includes(filter);
+
+          card.style.display = isMatch ? "" : "none";
+          if (isMatch) visibleCount += 1;
+        });
+
+        if (emptySearchState) {
+          emptySearchState.style.display = visibleCount === 0 ? "block" : "none";
+        }
+      }
+    </script>
+  </body>
+</html>

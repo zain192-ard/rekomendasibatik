@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Profile Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/edit_profile_admin.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-global.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <h2>Edit Profile</h2>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <form method="POST" enctype="multipart/form-data">
+        <label>Username</label>
+        <input type="text" name="username" value="{{ admin.username }}" required />
+
+        <label>Nama Toko</label>
+        <input type="text" name="nama_toko" value="{{ admin.nama_toko }}" required />
+
+        <label>Alamat Toko</label>
+        <textarea name="alamat_toko" rows="3" required>{{ admin.alamat_toko }}</textarea>
+
+        <label>Profil Toko</label>
+        <input type="file" name="profile_photo" accept="image/*" />
+
+        {% if admin.profile_photo %}
+        <div style="margin-top: 10px">
+          <img src="{{ url_for('static', filename='image/' + admin.profile_photo) }}"
+               alt="Foto Profil"
+               style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%" />
+        </div>
+        {% endif %}
+
+        <button type="submit">Simpan Perubahan</button>
+      </form>
+
+      <div class="back">
+        <a href="{{ url_for('admin_dashboard') }}">← Kembali ke Dashboard</a>
+      </div>
+    </div>
+  </body>
+</html>

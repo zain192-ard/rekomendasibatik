@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katalog - Batik Tanjung Bumi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/katalog.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-global.css') }}" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand" href="{{ url_for('welcome') }}">
+          <img src="{{ url_for('static', filename='logo/logobatik.png') }}" alt="Logo Batik Tanjung Bumi" />
+          E-Katalog Batik
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('katalog') }}">Produk Kami</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('kontak') }}">Kontak</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-4 katalog-container">
+      <form action="{{ url_for('katalog') }}" method="post" class="row g-3 mb-4 katalog-filter-form">
+        <div class="col-md-3">
+          <input type="text" name="q" class="form-control" placeholder="Cari motif atau pewarnaan" value="{{ search_query }}" />
+        </div>
+        <input type="hidden" name="action" value="search" />
+        <div class="col-md-2">
+          <select name="bahan" class="form-select">
+            <option value="">Semua Bahan</option>
+            {% for option in bahan_options %}
+            <option value="{{ option }}" {% if option=="selected_bahan" %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="peruntukan" class="form-select">
+            <option value="">Semua Peruntukan</option>
+            {% for option in peruntukan_options %}
+            <option value="{{ option }}" {% if option=="selected_peruntukan" %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select name="harga_range" class="form-select">
+            <option value="">Semua Harga</option>
+            <option value="0-50000" {% if selected_harga_range=="0-50000" %}selected{% endif %}>Rp 0 - Rp 50.000</option>
+            <option value="50000-100000" {% if selected_harga_range=="50000-100000" %}selected{% endif %}>Rp 50.000 - Rp 100.000</option>
+            <option value="100000-200000" {% if selected_harga_range=="100000-200000" %}selected{% endif %}>Rp 100.000 - Rp 200.000</option>
+            <option value="200000-500000" {% if selected_harga_range=="200000-500000" %}selected{% endif %}>Rp 200.000 - Rp 500.000</option>
+            <option value="500000-1000000" {% if selected_harga_range=="500000-1000000" %}selected{% endif %}>Rp 500.000 - Rp 1.000.000</option>
+            <option value="1000000-" {% if selected_harga_range=="1000000-" %}selected{% endif %}>Rp 1.000.000+</option>
+          </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2 katalog-filter-actions">
+          <button type="submit" class="btn btn-primary w-100">Cari</button>
+        </div>
+      </form>
+
+      {% if evaluation_results and evaluation_results.type == 'ap_per_query' %}
+      <div id="apAlertDiv" class="alert alert-info mb-4">
+        <h5>📊 Evaluasi Pencarian - AP per Query</h5>
+        <p class="mb-1"><strong>Query:</strong> {{ evaluation_results.query }}</p>
+        <p class="mb-1">
+          <strong>AP@K (Checklist User):</strong>
+          <span id="alertAP">{{ "%.4f"|format(evaluation_results.ap_score) }}</span>
+        </p>
+        <p class="mb-0"><strong>N (Jumlah Dicentang):</strong> <span id="alertRelevantCount">{{ evaluation_results.num_relevant_items }}</span></p>
+      </div>
+      {% endif %} {% if map_overall_results %}
+      <div id="mapOverallDiv" class="alert alert-success mb-4">
+        <h5>📊 Evaluasi Sistem - MAP Overall</h5>
+        <p class="mb-1"><strong>MAP Score (Mean Average Precision):</strong> {{ "%.4f"|format(map_overall_results.map_score) }}</p>
+        <p class="mb-1"><strong>Jumlah Query Dievaluasi:</strong> {{ map_overall_results.num_queries }}</p>
+        <p class="mb-0"><strong>Query dengan AP > 0:</strong> {{ map_overall_results.ap_scores | select('>', 0) | list | length }}/{{ map_overall_results.num_queries }}</p>
+
+        <hr />
+        <h6>AP per Query (Top 10):</h6>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Query</th>
+                <th>AP Score</th>
+                <th>Item Relevan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% set top_queries = (map_overall_results.queries | sort(attribute='ap_score', reverse=True))[:10] %} {% if top_queries %} {% for query_info in top_queries %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ query_info.query }}</td>
+                <td>{{ "%.4f"|format(query_info.ap_score) }}</td>
+                <td>{{ query_info.num_relevant_items }}</td>
+              </tr>
+              {% endfor %} {% else %}
+              <tr>
+                <td colspan="4" class="text-center text-muted">Belum ada data evaluasi AP per query.</td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      <h2 class="mb-4 katalog-title">🧵 Koleksi Batik</h2>
+
+      {% set display_scores = top10_results %} {% if is_search_active and display_scores|length == 0 %}
+      <div class="alert alert-warning">
+        <p class="mb-0">Tidak ada hasil yang relevan untuk pencarian "<strong>{{ active_search_label }}</strong>". Silakan coba kriteria lain.</p>
+      </div>
+      {% endif %} {% if is_search_active and display_scores and display_scores|length > 0 %}
+      <div class="mb-4">
+        <div class="small text-muted mb-2"><strong>Menampilkan Top 10 hasil kemiripan</strong></div>
+        <button id="selectAllBtn" class="btn btn-sm btn-outline-primary">Centang Semua Hasil</button>
+        <span class="ms-3">Dipilih: <span id="selectedCount">0</span> / {{ display_scores|length }}</span>
+        <span id="apScoreDisplay" class="ms-3" style="display: none">
+          <strong>AP@K:</strong> <span id="currentAP">0.0000</span>
+          <small class="text-muted">(N: <span id="inlineRelevantCount">0</span>)</small>
+        </span>
+      </div>
+      {% endif %} {% if is_search_active and display_scores and display_scores|length > 0 %}
+      <form action="{{ url_for('katalog') }}" method="post" id="feedbackForm">
+        <input type="hidden" name="q" value="{{ search_query }}" />
+        <input type="hidden" name="bahan" value="{{ selected_bahan }}" />
+        <input type="hidden" name="peruntukan" value="{{ selected_peruntukan }}" />
+        <input type="hidden" name="harga_range" value="{{ selected_harga_range }}" />
+        <input type="hidden" name="action" value="save_feedback" />
+        <div class="mb-3">
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Feedback & Hitung AP</button>
+        </div>
+        {% endif %}
+
+        <div class="row catalog-grid">
+          {% set top10_names = top10_names if top10_names is defined else [] %} {% for item in display_scores %} {% set batik = item[0] %} {% set score = item[1] %} {% set eval_score = item[2] if item|length > 2 else None %} {% set position
+          = item[3] if item|length > 3 else None %} {% set is_relevant = item[4] if item|length > 4 else False %} {% set is_match = item[5] if item|length > 5 else False %}
+
+          <div class="col-lg-3 col-md-4 col-sm-6 mb-4 catalog-item">
+            <div
+              class="card h-100 position-relative"
+              data-href="{{ url_for('detail_batik', nama_motif=slugify(batik.nama_motif) if slugify else batik.nama_motif) }}"
+              style="cursor: pointer; pointer-events: auto"
+              onclick="window.location.href = this.getAttribute('data-href')"
+            >
+              {% if is_search_active and (score is not none or eval_score is not none) %}
+              <div class="catalog-checkbox-wrap position-absolute" style="top: 8px; right: 8px; z-index: 10">
+                <input
+                  class="card-checkbox catalog-checkbox-input"
+                  type="checkbox"
+                  name="relevant_items"
+                  value="{{ batik.id }}"
+                  data-motif="{{ batik.nama_motif }}"
+                  data-id="{{ batik.id }}"
+                  data-rank="{{ position if position is not none else loop.index }}"
+                  data-score="{{ (score if score is not none else 0)|float }}"
+                  data-match="{{ 1 if is_match else 0 }}"
+                  {%
+                  if
+                  is_relevant
+                  %}checked{%
+                  endif
+                  %}
+                  onclick="event.stopPropagation()"
+                />
+              </div>
+              {% endif %}
+
+              <img src="{{ url_for('static', filename='image/' + batik.image_url) }}" class="card-img-top" alt="Gambar {{ batik.nama_motif }}" />
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ batik.nama_motif }}</h5>
+
+                <div class="mb-3 small text-muted">
+                  {% if batik.jenis_pewarnaan %}
+                  <div class="mb-1"><i class="fas fa-palette"></i> <strong>Pewarnaan:</strong> {{ batik.jenis_pewarnaan }}</div>
+                  {% endif %} {% if batik.bahan_kain %}
+                  <div class="mb-1"><i class="fas fa-cube"></i> <strong>Bahan:</strong> {{ batik.bahan_kain }}</div>
+                  {% endif %} {% if batik.warna_dominan %}
+                  <div class="mb-1"><i class="fas fa-tint"></i> <strong>Warna:</strong> {{ batik.warna_dominan }}</div>
+                  {% endif %}
+                </div>
+
+                <p class="price mt-auto mb-3">Rp {{ "{:,.0f}".format(batik.harga) }}</p>
+
+                {% if is_search_active and score is not none %}
+                <small class="text-muted d-block mb-2"> Cosine Similarity: {{ "%.4f"|format(score|float) }} </small>
+                {% endif %}
+
+                <button type="button" class="btn btn-danger w-100 mt-auto" data-bs-toggle="modal" data-bs-target="#beliModal{{ batik.id }}" onclick="event.stopPropagation()"><i class="fas fa-shopping-cart"></i> Beli Sekarang</button>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if is_search_active and display_scores and display_scores|length > 0 %}
+      </form>
+      {% endif %} {% for item in display_scores %} {% set batik = item[0] %}
+      <div class="modal fade" id="beliModal{{ batik.id }}" tabindex="-1" aria-labelledby="beliModalLabel{{ batik.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="beliModalLabel{{ batik.id }}">Pilih Marketplace</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+              <p class="mb-3">Silakan pilih marketplace untuk membeli {{ batik.nama_motif }}:</p>
+              <div class="d-flex justify-content-center gap-3">
+                <a href="{{ batik.shopee_link }}" target="_blank" class="btn btn-danger"> Beli di Shopee </a>
+                <a href="{{ batik.tokopedia_link }}" target="_blank" class="btn btn-success"> Beli di Tokopedia </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+    <script>
+      let keepKatalogSession = false;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const checkboxes = document.querySelectorAll(".card-checkbox");
+        const countEl = document.getElementById("selectedCount");
+        const selectAllBtn = document.getElementById("selectAllBtn");
+
+        const katalogForms = document.querySelectorAll("form[action='{{ url_for('katalog') }}']");
+        katalogForms.forEach((formEl) => {
+          formEl.addEventListener("submit", function () {
+            keepKatalogSession = true;
+          });
+        });
+
+        const katalogLinks = document.querySelectorAll("a[href='{{ url_for('katalog') }}']");
+        katalogLinks.forEach((linkEl) => {
+          linkEl.addEventListener("click", function () {
+            keepKatalogSession = true;
+          });
+        });
+
+        document.addEventListener("click", function (event) {
+          const navTarget = event.target.closest("a, [data-href]");
+          if (!navTarget) return;
+
+          const dataHref = navTarget.getAttribute("data-href");
+          if (dataHref) {
+            keepKatalogSession = true;
+            return;
+          }
+
+          if (navTarget.tagName === "A") {
+            if (navTarget.target === "_blank") return;
+            const hrefAttr = navTarget.getAttribute("href") || "";
+            if (!hrefAttr || hrefAttr.startsWith("#") || hrefAttr.startsWith("javascript:")) return;
+
+            try {
+              const targetUrl = new URL(hrefAttr, window.location.origin);
+              if (targetUrl.origin === window.location.origin) {
+                keepKatalogSession = true;
+              }
+            } catch (error) {}
+          }
+        });
+
+        function updateCount() {
+          if (!countEl) return;
+          const selected = document.querySelectorAll(".card-checkbox:checked").length;
+          countEl.textContent = selected;
+          toggleAPVisibility();
+          updateAPScore();
+        }
+
+        function toggleAPVisibility() {
+          const apInline = document.getElementById("apScoreDisplay");
+          if (!apInline) return;
+
+          const checkedCheckboxes = document.querySelectorAll(".card-checkbox:checked").length;
+          apInline.style.display = checkedCheckboxes > 0 ? "inline" : "none";
+        }
+
+        function updateAPScore() {
+          const rankedCheckboxes = Array.from(document.querySelectorAll(".card-checkbox")).sort((a, b) => (parseInt(a.dataset.rank) || 0) - (parseInt(b.dataset.rank) || 0));
+
+          const checkedBoxes = rankedCheckboxes.filter((cb) => cb.checked);
+          const relevantTotal = checkedBoxes.length;
+          let retrievedRelevantCount = 0;
+          let precisionSum = 0;
+
+          if (relevantTotal === 0) {
+            const curElZero = document.getElementById("currentAP");
+            if (curElZero) curElZero.textContent = "0.0000";
+
+            const alertElZero = document.getElementById("alertAP");
+            if (alertElZero) alertElZero.textContent = "0.0000";
+
+            const alertRelevantElZero = document.getElementById("alertRelevantCount");
+            if (alertRelevantElZero) alertRelevantElZero.textContent = relevantTotal;
+
+            const inlineRelevantElZero = document.getElementById("inlineRelevantCount");
+            if (inlineRelevantElZero) inlineRelevantElZero.textContent = relevantTotal;
+            return;
+          }
+
+          rankedCheckboxes.forEach((cb) => {
+            const rank = parseInt(cb.dataset.rank) || 0;
+            const relK = cb.checked ? 1 : 0;
+
+            if (relK === 1) {
+              retrievedRelevantCount += 1;
+            }
+
+            const precisionAtK = rank > 0 ? retrievedRelevantCount / rank : 0;
+            precisionSum += precisionAtK * relK;
+          });
+
+          const totalAP = relevantTotal > 0 ? precisionSum / relevantTotal : 0;
+
+          const curEl = document.getElementById("currentAP");
+          if (curEl) curEl.textContent = totalAP.toFixed(4);
+
+          const alertEl = document.getElementById("alertAP");
+          if (alertEl) alertEl.textContent = totalAP.toFixed(4);
+
+          const alertRelevantEl = document.getElementById("alertRelevantCount");
+          if (alertRelevantEl) alertRelevantEl.textContent = relevantTotal;
+
+          const inlineRelevantEl = document.getElementById("inlineRelevantCount");
+          if (inlineRelevantEl) inlineRelevantEl.textContent = relevantTotal;
+        }
+
+        if (checkboxes) {
+          checkboxes.forEach((cb) =>
+            cb.addEventListener("click", function (e) {
+              e.stopPropagation();
+              updateCount();
+            }),
+          );
+        }
+
+        if (selectAllBtn) {
+          selectAllBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            const anyUnchecked = Array.from(checkboxes).some((cb) => !cb.checked);
+            checkboxes.forEach((cb) => (cb.checked = anyUnchecked));
+            updateCount();
+          });
+        }
+
+        updateCount();
+      });
+
+      window.addEventListener("pagehide", function () {
+        if (typeof keepKatalogSession !== "undefined" && keepKatalogSession) {
+          return;
+        }
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon("{{ url_for('clear_katalog_map_session') }}");
+        }
+      });
+    </script>
+  </body>
+</html>

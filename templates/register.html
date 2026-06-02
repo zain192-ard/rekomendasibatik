@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Register Admin Toko - Batik Madura</title>
+
+    <!-- Google Font: Source Sans Pro -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/plugins/fontawesome-free/css/all.min.css') }}" />
+    <!-- icheck bootstrap -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}" />
+    <!-- Theme style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/dist/css/adminlte.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-global.css') }}" />
+  </head>
+  <body class="hold-transition">
+    <div class="register-wrapper">
+      <!-- KIRI: Ilustrasi -->
+      <div class="left-side">
+        <img src="{{ url_for('static', filename='galeri/galeri1.png') }}" alt="Ilustrasi Batik Madura" />
+      </div>
+
+      <!-- KANAN: Form register tanpa box -->
+      <div class="right-side">
+        <div class="register-title">Register Admin Toko</div>
+        <div class="register-subtitle">Daftar admin toko baru</div>
+
+        <div class="register-form">
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {% for category, message in messages %}
+            <p class="mb-0">{{ message }}</p>
+            {% endfor %}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          {% endif %} {% endwith %}
+
+          <form method="post" action="{{ url_for('register') }}">
+            <div class="input-group">
+              <input type="text" class="form-control" name="username" placeholder="Username" required />
+              <div class="input-group-append">
+                <div class="input-group-text">
+                  <span class="fas fa-user"></span>
+                </div>
+              </div>
+            </div>
+            <div class="input-group">
+              <input type="email" class="form-control" name="email" placeholder="Email" required />
+              <div class="input-group-append">
+                <div class="input-group-text">
+                  <span class="fas fa-envelope"></span>
+                </div>
+              </div>
+            </div>
+            <div class="input-group">
+              <input type="password" class="form-control" name="password" id="password" placeholder="Password" required />
+              <div class="input-group-append">
+                <div class="input-group-text" style="cursor: pointer" onclick="togglePassword('password', 'toggleIcon1')">
+                  <span class="fas fa-lock" id="toggleIcon1"></span>
+                </div>
+              </div>
+            </div>
+            <div class="input-group">
+              <input type="password" class="form-control" name="confirm_password" id="confirm_password" placeholder="Konfirmasi Password" required />
+              <div class="input-group-append">
+                <div class="input-group-text" style="cursor: pointer" onclick="togglePassword('confirm_password', 'toggleIcon2')">
+                  <span class="fas fa-lock" id="toggleIcon2"></span>
+                </div>
+              </div>
+            </div>
+            <div class="input-group">
+              <!-- Hanya admin toko yang bisa daftar melalui halaman ini -->
+              <input type="hidden" name="role" value="admin_toko" />
+              <!-- Tampilkan field nama toko karena ini untuk admin toko -->
+              <div class="input-group-append">
+                <div class="input-group-text">
+                  <span class="fas fa-user-tag"></span>
+                </div>
+              </div>
+            </div>
+
+            <div id="toko_fields">
+              <div class="input-group">
+                <input type="text" class="form-control" name="nama_toko" placeholder="Nama Toko Anda" />
+                <div class="input-group-append">
+                  <div class="input-group-text">
+                    <span class="fas fa-store"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="input-group">
+                <textarea class="form-control" name="alamat_toko" placeholder="Alamat Lengkap Toko" rows="2"></textarea>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-8">
+                <div class="icheck-primary">
+                  <input type="checkbox" id="agreeTerms" name="terms" value="agree" required />
+                  <label for="agreeTerms"> Saya setuju dengan <a href="#" id="termsLink">syarat</a> </label>
+                </div>
+              </div>
+              <div class="col-4">
+                <button type="submit" class="btn btn-primary btn-block">Daftar</button>
+              </div>
+            </div>
+          </form>
+
+          <p class="mb-0 text-center">Already have an account? <a href="{{ url_for('login') }}">Sign In</a></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="termsModalLabel">Syarat & Ketentuan</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body" id="termsContent" style="max-height: 300px; overflow-y: auto">
+            <p><strong>Ketentuan Pendaftaran Admin Toko</strong></p>
+            <p>1. Akun hanya digunakan untuk mengelola data toko dan produk batik secara sah.</p>
+            <p>2. Data yang Anda masukkan (nama toko, alamat, produk, harga) harus benar dan terbaru.</p>
+            <p>3. Dilarang mengunggah konten yang melanggar hukum, pornografi, SARA, atau hak cipta pihak lain.</p>
+            <p>4. Anda bertanggung jawab penuh atas aktivitas yang dilakukan melalui akun Anda.</p>
+            <p>5. Jaga kerahasiaan password, jangan membagikan akun kepada pihak yang tidak berwenang.</p>
+            <p>6. Sistem dapat menonaktifkan akun yang terbukti melakukan spam, penipuan, atau penyalahgunaan layanan.</p>
+            <p>7. Data akun dan aktivitas dapat diproses untuk kebutuhan operasional, keamanan, dan pengembangan sistem.</p>
+            <p>8. Ketentuan ini dapat diperbarui sewaktu-waktu</p>
+            <p>9. Dengan melanjutkan pendaftaran, Anda menyatakan telah membaca, memahami, dan menyetujui seluruh ketentuan.</p>
+            <p><strong>Silakan scroll sampai bawah, lalu klik tombol konfirmasi.</strong></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" id="confirmReadBtn" disabled>Saya Sudah Membaca</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="{{ url_for('static', filename='adminlte/plugins/jquery/jquery.min.js') }}"></script>
+    <!-- Bootstrap 4 -->
+    <script src="{{ url_for('static', filename='adminlte/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <!-- AdminLTE App -->
+    <script src="{{ url_for('static', filename='adminlte/dist/js/adminlte.min.js') }}"></script>
+
+    <script>
+      function toggleTokoFields() {
+        const role = document.getElementById("role_select").value;
+        const tokoFields = document.getElementById("toko_fields");
+        tokoFields.style.display = role === "admin_toko" ? "block" : "none";
+      }
+
+      function togglePassword(fieldId, iconId) {
+        const input = document.getElementById(fieldId);
+        const icon = document.getElementById(iconId);
+        if (input.type === "password") {
+          input.type = "text";
+          icon.classList.remove("fa-lock");
+          icon.classList.add("fa-eye");
+        } else {
+          input.type = "password";
+          icon.classList.remove("fa-eye");
+          icon.classList.add("fa-lock");
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const agreeTerms = document.getElementById("agreeTerms");
+        const termsLink = document.getElementById("termsLink");
+        const confirmReadBtn = document.getElementById("confirmReadBtn");
+        const termsContent = document.getElementById("termsContent");
+        const termsModal = document.getElementById("termsModal");
+
+        let termsRead = false;
+
+        function openTermsModal(event) {
+          if (event) event.preventDefault();
+          $(termsModal).modal("show");
+        }
+
+        if (termsLink) {
+          termsLink.addEventListener("click", openTermsModal);
+        }
+
+        if (agreeTerms) {
+          agreeTerms.addEventListener("click", function (event) {
+            if (!termsRead) {
+              event.preventDefault();
+              openTermsModal();
+            }
+          });
+        }
+
+        if (termsModal) {
+          $(termsModal).on("shown.bs.modal", function () {
+            if (!termsContent || !confirmReadBtn) return;
+            termsContent.scrollTop = 0;
+            confirmReadBtn.disabled = !termsRead;
+          });
+        }
+
+        if (termsContent) {
+          termsContent.addEventListener("scroll", function () {
+            const reachedBottom = termsContent.scrollTop + termsContent.clientHeight >= termsContent.scrollHeight - 4;
+            if (reachedBottom && confirmReadBtn) {
+              confirmReadBtn.disabled = false;
+            }
+          });
+        }
+
+        if (confirmReadBtn) {
+          confirmReadBtn.addEventListener("click", function () {
+            termsRead = true;
+            if (agreeTerms) {
+              agreeTerms.checked = true;
+            }
+            $(termsModal).modal("hide");
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

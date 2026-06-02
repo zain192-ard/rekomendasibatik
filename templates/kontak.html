@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kontak Kami - Batik Tanjung Bumi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kontak.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-global.css') }}" />
+  </head>
+  <body>
+    <header class="main-header">
+      <a href="{{ url_for('welcome') }}" class="logo">
+        <img src="{{ url_for('static', filename='logo/logobatik.png') }}" alt="Logo Batik Tanjung Bumi" />
+      </a>
+      <nav>
+        <ul>
+          <li><a href="{{ url_for('katalog') }}">Produk Kami</a></li>
+          <li><a href="{{ url_for('kontak') }}">Kontak</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="container">
+      <h1>Hubungi Kami</h1>
+      <div class="contact-card">
+        <p>Kami senang mendengar dari Anda! Silakan hubungi kami melalui salah satu cara berikut:</p>
+        <p>
+          <strong>📍 Alamat:</strong><br />
+          Jl. Tanjung Bumi,<br />
+          Bangkalan, Madura, Jawa Timur, 69156
+        </p>
+        <p>
+          <strong>📧 Email:</strong><br />
+          <a class="email-link" href="{{ url_for('email_redirect') }}">batiktanjungb@gmail.com</a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      const hamburgerBtn = document.getElementById("hamburger-btn");
+      const navLinks = document.getElementById("nav-links");
+      if (hamburgerBtn && navLinks) {
+        hamburgerBtn.addEventListener("click", () => {
+          navLinks.classList.toggle("active");
+        });
+      }
+    </script>
+  </body>
+</html>

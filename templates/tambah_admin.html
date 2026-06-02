@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tambah Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tambah_admin.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-global.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Tambah Admin Toko</h1>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
+      <p style="color: red">{{ message }}</p>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <form method="POST" id="tambahAdminForm">
+        <input type="text" name="username" id="username" placeholder="Username Admin" value="{{ form_data.username if form_data else '' }}" />
+        <span class="error-message" id="username_error"></span>
+
+        <input type="email" name="email" id="email" placeholder="Email Admin" value="{{ form_data.email if form_data else '' }}" />
+        <span class="error-message" id="email_error"></span>
+
+        <input type="password" name="password" id="password" placeholder="Password" />
+        <span class="error-message" id="password_error"></span>
+
+        <input type="password" name="confirm_password" id="confirm_password" placeholder="Konfirmasi Password" />
+        <span class="error-message" id="confirm_password_error"></span>
+
+        <input type="text" name="nama_toko" id="nama_toko" placeholder="Nama Toko" value="{{ form_data.nama_toko if form_data else '' }}" />
+        <span class="error-message" id="nama_toko_error"></span>
+
+        <textarea name="alamat_toko" id="alamat_toko" placeholder="Alamat Toko">{{ form_data.alamat_toko if form_data else '' }}</textarea>
+        <span class="error-message" id="alamat_toko_error"></span>
+
+        <button type="submit">Simpan</button>
+      </form>
+
+      <a href="{{ url_for('superadmin_admins') }}">← Kembali</a>
+    </div>
+
+    <script>
+      document.getElementById("tambahAdminForm").addEventListener("submit", function (e) {
+        let isValid = true;
+
+        // Reset error messages
+        document.querySelectorAll(".error-message").forEach((el) => (el.textContent = ""));
+        document.querySelectorAll("input, textarea").forEach((el) => (el.style.borderColor = ""));
+
+        // Get values
+        const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirm_password").value;
+        const namaToko = document.getElementById("nama_toko").value.trim();
+        const alamatToko = document.getElementById("alamat_toko").value.trim();
+
+        // Validate username
+        if (!username) {
+          document.getElementById("username_error").textContent = "silahkan masukkan username";
+          document.getElementById("username").style.borderColor = "red";
+          isValid = false;
+        }
+
+        // Validate email
+        if (!email) {
+          document.getElementById("email_error").textContent = "silahkan masukkan email";
+          document.getElementById("email").style.borderColor = "red";
+          isValid = false;
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          document.getElementById("email_error").textContent = "Format email tidak valid";
+          document.getElementById("email").style.borderColor = "red";
+          isValid = false;
+        }
+
+        // Validate password
+        if (!password) {
+          document.getElementById("password_error").textContent = "Password wajib diisi";
+          document.getElementById("password").style.borderColor = "red";
+          isValid = false;
+        }
+
+        // Validate confirm password
+        if (!confirmPassword) {
+          document.getElementById("confirm_password_error").textContent = "Konfirmasi password wajib diisi";
+          document.getElementById("confirm_password").style.borderColor = "red";
+          isValid = false;
+        } else if (password !== confirmPassword) {
+          document.getElementById("confirm_password_error").textContent = "Konfirmasi password tidak cocok,silahkan cek lagi";
+          document.getElementById("confirm_password").style.borderColor = "red";
+          isValid = false;
+        }
+
+        // Validate nama toko
+        if (!namaToko) {
+          document.getElementById("nama_toko_error").textContent = "Nama toko wajib diisi";
+          document.getElementById("nama_toko").style.borderColor = "red";
+          isValid = false;
+        }
+
+        // Validate alamat toko
+        if (!alamatToko) {
+          document.getElementById("alamat_toko_error").textContent = "Alamat toko wajib diisi";
+          document.getElementById("alamat_toko").style.borderColor = "red";
+          isValid = false;
+        }
+
+        if (!isValid) {
+          e.preventDefault();
+        }
+      });
+    </script>
+  </body>
+</html>

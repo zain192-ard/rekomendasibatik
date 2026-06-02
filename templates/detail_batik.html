@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ batik.nama_motif }} - Detail Produk</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/detail_batik.css') }}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  </head>
+
+  <body>
+    <header class="main-header">
+      <div class="logo-title-group">
+        <a href="{{ url_for('katalog') }}" class="logo">
+          <img src="{{ url_for('static', filename='logo/logobatik.png') }}" alt="Logo Batik Tanjung Bumi" />
+        </a>
+        <h1 class="header-title">E-Katalog Batik</h1>
+      </div>
+      <nav>
+        <button class="hamburger-menu" id="hamburger-btn" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <ul id="nav-links">
+          <li><a href="{{ url_for('katalog') }}">Produk Kami</a></li>
+          <li><a href="{{ url_for('kontak') }}">Kontak</a></li>
+          {% if not session.get('login') %}
+          <li><a href="{{ url_for('login') }}">Login Admin</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </header>
+
+    <div class="container">
+      <div class="product-detail">
+        <div class="product-image">
+          {% if batik.image_url %}
+          <img src="{{ url_for('static', filename='image/' + batik.image_url) }}" alt="Gambar {{ batik.nama_motif }}" />
+          {% else %}
+          <div class="no-image">Gambar belum tersedia</div>
+          {% endif %}
+        </div>
+
+        <div class="product-info">
+          <h1>{{ batik.nama_motif }}</h1>
+          <div class="rating">
+            <span class="stars">★★★★★</span>
+            <span class="count">(4.8)</span>
+          </div>
+          <div class="price">Rp {{ "{:,.0f}".format(batik.harga) }}</div>
+          <button type="button" class="buy-button" data-bs-toggle="modal" data-bs-target="#beliModal">🛒 Beli Sekarang</button>
+
+          <div class="store-profile">
+            <div class="store-info-left">
+              <div class="store-avatar">
+                {% if batik.profile_photo %}
+                <img src="{{ url_for('static', filename='image/' + batik.profile_photo) }}" alt="Foto Profil Toko" />
+                {% else %}
+                <div class="default">🏪</div>
+                {% endif %}
+              </div>
+              <div class="store-details">
+                <h4>{{ batik.nama_toko or 'Toko Default' }}</h4>
+                <div class="store-rating">
+                  <span class="stars">★★★★★</span>
+                  <span>4.8</span>
+                </div>
+              </div>
+            </div>
+            <div class="store-info-right">
+              <a href="{{ url_for('toko_detail', admin_id=batik.admin_id) }}" class="visit-store-btn">Kunjungi Toko</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="specs">
+        <h3>Spesifikasi Produk</h3>
+        <div class="spec-item">
+          <span class="spec-label">Peruntukan:</span>
+          <span class="spec-value">{{ batik.peruntukan }}</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Bahan Kain:</span>
+          <span class="spec-value">{{ batik.bahan_kain }}</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Kualitas:</span>
+          <span class="spec-value">{{ batik.kualitas }}</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Jenis Pewarnaan:</span>
+          <span class="spec-value">{{ batik.jenis_pewarnaan }}</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Warna :</span>
+          <span class="spec-value">{{ batik.warna_dominan }}</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Ukuran:</span>
+          <span class="spec-value">{{ batik.ukuran }}</span>
+        </div>
+      </div>
+
+      <div class="description">
+        <h3>Deskripsi</h3>
+        <p>{{ batik.deskripsi_preprocessed if batik.deskripsi_preprocessed else batik.deskripsi }}</p>
+      </div>
+
+      <div class="recommendations">
+        <h3>Mungkin Anda Suka</h3>
+        {% if recommendations %}
+        <div class="recommendations-grid">
+          {% for rec in recommendations %}
+          <div class="rec-card" onclick="window.location.href='{{ url_for('detail_batik', nama_motif=slugify(rec.nama_motif)) }}'">
+            <img src="{{ url_for('static', filename='image/' + rec.image_url) }}" alt="Gambar {{ rec.nama_motif }}" />
+            <div class="rec-card-info">
+              <h4>{{ rec.nama_motif }}</h4>
+              <p class="price">Rp {{ "{:,.0f}".format(rec.harga) }}</p>
+
+              {% if rec.similarity_score is not none %}
+              <div class="recommendation-scores">
+                <div class="score-item">
+                  <div class="similarity-badge">Kemiripan: {{ "%.0f"|format(rec.similarity_score * 100) }}%</div>
+                </div>
+              </div>
+              {% endif %}
+
+              <button type="button" class="action-button" data-bs-toggle="modal" data-bs-target="#beliModal{{ loop.index }}" onclick="event.stopPropagation()">Beli</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p>Tidak ada rekomendasi yang tersedia saat ini.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <script>
+      const hamburgerBtn = document.getElementById("hamburger-btn");
+      const navLinks = document.getElementById("nav-links");
+      hamburgerBtn.addEventListener("click", () => {
+        navLinks.classList.toggle("active");
+      });
+    </script>
+
+    <!-- Modal Pilih Marketplace - Sama seperti Katalog -->
+    <div class="modal fade" id="beliModal" tabindex="-1" aria-labelledby="beliModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="beliModalLabel">Pilih Marketplace</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-center">
+            <p class="mb-3">Silakan pilih marketplace untuk membeli {{ batik.nama_motif }}:</p>
+            <div class="d-flex justify-content-center gap-3">
+              <a href="{{ batik.shopee_link }}" target="_blank" class="btn btn-danger">Beli di Shopee</a>
+              <a href="{{ batik.tokopedia_link }}" target="_blank" class="btn btn-success">Beli di Tokopedia</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal untuk Rekomendasi -->
+    {% for rec in recommendations %}
+    <div class="modal fade" id="beliModal{{ loop.index }}" tabindex="-1" aria-labelledby="beliModalLabel{{ loop.index }}" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="beliModalLabel{{ loop.index }}">Pilih Marketplace - {{ rec.nama_motif }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-center">
+            <p class="mb-3">Silakan pilih marketplace untuk membeli {{ rec.nama_motif }}:</p>
+            <div class="d-flex justify-content-center gap-3">
+              <a href="{{ rec.shopee_link }}" target="_blank" class="btn btn-danger">Beli di Shopee</a>
+              <a href="{{ rec.tokopedia_link }}" target="_blank" class="btn btn-success">Beli di Tokopedia</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Superadmin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/plugins/fontawesome-free/css/all.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/dist/css/adminlte.min.css') }}" />
+    <style>
+      @media (max-width: 768px) {
+        .mobile-stack-table thead {
+          display: none;
+        }
+
+        .mobile-stack-table,
+        .mobile-stack-table tbody,
+        .mobile-stack-table tr,
+        .mobile-stack-table td {
+          display: block;
+          width: 100%;
+        }
+
+        .mobile-stack-table tr {
+          margin: 0 10px 12px;
+          border: 1px solid #dee2e6;
+          border-radius: 8px;
+          background: #fff;
+          overflow: hidden;
+        }
+
+        .mobile-stack-table td {
+          border-top: 1px solid #f2f2f2;
+          padding: 10px 12px;
+          text-align: left !important;
+        }
+
+        .mobile-stack-table td:first-child {
+          border-top: none;
+        }
+
+        .mobile-stack-table td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 12px;
+          font-weight: 700;
+          color: #6c757d;
+          margin-bottom: 4px;
+          text-transform: uppercase;
+          letter-spacing: 0.3px;
+        }
+
+        .mobile-action-cell form {
+          display: block !important;
+          margin-top: 6px;
+        }
+
+        .mobile-action-cell .btn {
+          width: 100%;
+          margin-top: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+      <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+          </li>
+          <li class="nav-item d-none d-sm-inline-block">
+            <span class="nav-link">Superadmin Panel</span>
+          </li>
+        </ul>
+        <ul class="navbar-nav ml-auto">
+          <li class="nav-item d-none d-sm-inline-block">
+            <span class="nav-link">Halo, {{ session.username }}</span>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+          </li>
+        </ul>
+      </nav>
+
+      <aside class="main-sidebar sidebar-dark-primary elevation-4">
+        <a href="{{ url_for('superadmin_dashboard') }}" class="brand-link">
+          <img src="{{ url_for('static', filename='logo/logobatik.png') }}" alt="Logo" class="brand-image img-circle elevation-3" style="opacity: 0.8" />
+          <span class="brand-text font-weight-light">Superadmin</span>
+        </a>
+        <div class="sidebar">
+          <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+              <li class="nav-item">
+                <a href="{{ url_for('superadmin_dashboard') }}" class="nav-link {% if active_menu == 'dashboard' %}active{% endif %}">
+                  <i class="nav-icon fas fa-tachometer-alt"></i>
+                  <p>Dashboard</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{ url_for('superadmin_admins') }}" class="nav-link {% if active_menu == 'admins' %}active{% endif %}">
+                  <i class="nav-icon fas fa-users"></i>
+                  <p>Daftar Admin</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{ url_for('superadmin_products') }}" class="nav-link {% if active_menu == 'products' %}active{% endif %}">
+                  <i class="nav-icon fas fa-tshirt"></i>
+                  <p>Produk</p>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="content-wrapper">
+        <section class="content-header">
+          <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap">
+            <h1 class="m-0">Daftar Admin Toko</h1>
+            <form action="{{ url_for('tambah_admin') }}" method="POST" class="mt-2 mt-md-0">
+              <button type="submit" class="btn btn-primary btn-sm">➕ Tambah Admin Toko</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="content">
+          <div class="container-fluid">
+            {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+            <div class="mb-3">
+              {% for category, message in messages %}
+              <div class="alert alert-{{ category if category in ['success', 'info', 'warning', 'danger'] else 'info' }} mb-2" role="alert">{{ message }}</div>
+              {% endfor %}
+            </div>
+            {% endif %} {% endwith %}
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-tools" style="max-width: 280px; width: 100%">
+                  <div class="input-group input-group-sm">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Cari admin..." onkeyup="searchTable()" />
+                    <div class="input-group-append">
+                      <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body table-responsive p-0">
+                <table class="table table-hover text-nowrap mobile-stack-table" id="adminsTable">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Username</th>
+                      <th>Nama Toko</th>
+                      <th>Alamat</th>
+                      <th>Status Akun</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for admin in admins %}
+                    <tr>
+                      <td data-label="No">{{ loop.index }}</td>
+                      <td data-label="Username">{{ admin.username }}</td>
+                      <td data-label="Nama Toko">{{ admin.nama_toko or '-' }}</td>
+                      <td data-label="Alamat">{{ admin.alamat_toko or '-' }}</td>
+                      <td data-label="Status Akun">
+                        {% if admin.is_active == 1 %}
+                        <span class="badge badge-success">Aktif</span>
+                        {% else %}
+                        <span class="badge badge-danger">Nonaktif</span>
+                        {% endif %}
+                      </td>
+                      <td data-label="Aksi" class="mobile-action-cell">
+                        <a href="{{ url_for('edit_admin', id=admin.id) }}" class="btn btn-info btn-xs">✏ Edit</a>
+                        <form action="{{ url_for('toggle_admin_status', id=admin.id) }}" method="POST" style="display: inline">
+                          {% if admin.is_active == 1 %}
+                          <button type="submit" class="btn btn-warning btn-xs" onclick="return confirm('Yakin nonaktifkan akun admin ini?');">⛔ Nonaktifkan</button>
+                          {% else %}
+                          <button type="submit" class="btn btn-success btn-xs" onclick="return confirm('Yakin aktifkan kembali akun admin ini?');">✅ Aktifkan</button>
+                          {% endif %}
+                        </form>
+                        <a href="{{ url_for('hapus_admin', id=admin.id) }}" class="btn btn-danger btn-xs" onclick="return confirm('Yakin hapus admin ini?');">🗑 Hapus</a>
+                      </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                      <td colspan="6" class="text-center">Belum ada admin toko</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='adminlte/plugins/jquery/jquery.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='adminlte/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='adminlte/dist/js/adminlte.min.js') }}"></script>
+    <script>
+      function searchTable() {
+        const input = document.getElementById("searchInput");
+        const filter = input.value.toLowerCase();
+        const table = document.getElementById("adminsTable");
+        const tr = table.getElementsByTagName("tr");
+
+        for (let i = 1; i < tr.length; i++) {
+          const tdUsername = tr[i].getElementsByTagName("td")[1];
+          const tdNamaToko = tr[i].getElementsByTagName("td")[2];
+          const tdAlamat = tr[i].getElementsByTagName("td")[3];
+
+          if (tdUsername || tdNamaToko || tdAlamat) {
+            const txtUsername = tdUsername.textContent || tdUsername.innerText;
+            const txtNamaToko = tdNamaToko.textContent || tdNamaToko.innerText;
+            const txtAlamat = tdAlamat.textContent || tdAlamat.innerText;
+
+            if (txtUsername.toLowerCase().indexOf(filter) > -1 || txtNamaToko.toLowerCase().indexOf(filter) > -1 || txtAlamat.toLowerCase().indexOf(filter) > -1) {
+              tr[i].style.display = "";
+            } else {
+              tr[i].style.display = "none";
+            }
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

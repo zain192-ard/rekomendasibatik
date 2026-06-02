@@ -1,0 +1,145 @@
+[
+    {
+        "nama_motif": "Sekar Jagad",
+        "ukuran": "220 x 115 cm",
+        "bahan_kain": "Katun Primis",
+        "jenis_pewarnaan": "Alami",
+        "kualitas": "Halus",
+        "peruntukan": "Resmi / Pernikahan",
+        "harga": 750000.0,
+        "image_url": "sekar jagad.jpg",
+        "shopee_link": "https://shopee.co.id/kain-batik-tulis-madura-motif-sekar-jagat-bahan-katun-primis-i.58283958.948277258"
+    },
+    {
+        "nama_motif": "Gentongan",
+        "ukuran": "200 x 115 cm",
+        "bahan_kain": "Katun Prima",
+        "jenis_pewarnaan": "Sintesis",
+        "kualitas": "Sedang",
+        "peruntukan": "Acara Khusus",
+        "harga": 350000.0,
+        "image_url": "gentongan.jpeg",
+        "shopee_link": "https://shopee.co.id/Batik-Tulis-Madura-Motif-Gentongan-Klasik-Bahan-Katun-Santung-i.18437989.1720818270"
+    },
+    {
+        "nama_motif": "Kacp Kaceng",
+        "ukuran": "200 x 115 cm",
+        "bahan_kain": "Katun Prima",
+        "jenis_pewarnaan": "Sintesis",
+        "kualitas": "Sedang",
+        "peruntukan": "Kasual / Sehari-hari",
+        "harga": 400000.0,
+        "image_url": "kacp keceng.jpeg",
+        "shopee_link": "https://shopee.co.id/KAIN-BATIK-TULIS-ASLI-MADURA-TANJUNG-BUMI-MOTIF-KACENG-KECUPUNG-i.2893333.9103988647"
+    },
+    {
+        "nama_motif": "Toroan",
+        "ukuran": "210 x 115 cm",
+        "bahan_kain": "Katun Prima",
+        "jenis_pewarnaan": "Sintesis",
+        "kualitas": "Kasar",
+        "peruntukan": "Acara Khusus",
+        "harga": 250000.0,
+        "image_url": "toroan.jpg",
+        "shopee_link": "https://shopee.co.id/batik-tulis-madura-tanjung-bumi-motif-perahu-layar-bahan-katun-i.28293671.16875968270"
+    },
+    {
+        "nama_motif": "Oget",
+        "ukuran": "200 x 115 cm",
+        "bahan_kain": "Katun Prima",
+        "jenis_pewarnaan": "Sintesis",
+        "kualitas": "Sedang",
+        "peruntukan": "Kasual / Sehari-hari",
+        "harga": 300000.0,
+        "image_url": "oget.jpg",
+        "shopee_link": "https://shopee.co.id/Batik-tulis-madura-motif-oget-bahan-katun-primis-i.16836173.8058788325"
+    },
+    {
+        "nama_motif": "Kembang Ompai",
+        "ukuran": "220 x 115 cm",
+        "bahan_kain": "Sutra ATBM",
+        "jenis_pewarnaan": "Alami",
+        "kualitas": "Halus",
+        "peruntukan": "Resmi / Pernikahan",
+        "harga": 1200000.0,
+        "image_url": "kembang ompai.jpg",
+        "shopee_link": "https://shopee.co.id/Kain-Batik-Tulis-Madura-Motif-Kembang-Ompai-Bahan-Katun-Halus-i.12345678.91011121314"
+    },
+    {
+        "nama_motif": "Kembang Kopi",
+        "ukuran": "200 x 115 cm",
+        "bahan_kain": "Katun Primisima",
+        "jenis_pewarnaan": "Alami",
+        "kualitas": "Halus",
+        "peruntukan": "Kasual / Sehari-hari",
+        "harga": 800000.0,
+        "image_url": "kembang kopi.jpg",
+        "shopee_link": "https://shopee.co.id/Batik-Tulis-Madura-Asli-Motif-Kembang-Kopi-Katun-Primisima-i.98765432.1122334455"
+    },
+    {
+        "nama_motif": "Kembang Kopi Cokeh",
+        "ukuran": "200 x 115 cm",
+        "bahan_kain": "Katun Prima",
+        "jenis_pewarnaan": "Sintesis",
+        "kualitas": "Sedang",
+        "peruntukan": "Acara Khusus",
+        "harga": 450000.0,
+        "image_url": "cokeh.jpg",
+        "shopee_link": "https://shopee.co.id/Kain-Batik-Tulis-Khas-Madura-Tanjung-Bumi-Motif-Cokeh-Klasik-i.12312312.4564564566"
+    },
+    {
+        "nama_motif": "sabut",
+        "ukuran": "2,25x1",
+        "bahan_kain": "primis",
+        "jenis_pewarnaan": "alami",
+        "kualitas": "halus",
+        "peruntukan": "sehari-hari",
+        "harga": 500000.0,
+        "image_url": "133943376916882960.jpg",
+        "shopee_link": ""
+    },
+    {
+        "nama_motif": "kembang ",
+        "ukuran": "220 x 115 cm",
+        "bahan_kain": "Katun Primis",
+        "jenis_pewarnaan": "Alami",
+        "kualitas": "Halus",
+        "peruntukan": "hari hari",
+        "harga": 750000.0,
+        "image_url": "image_3.jpg",
+        "shopee_link": "https://shopee.co.id/kain-batik-tulis-madura-motif-sekar-jagat-bahan-katun-primis-i.58283958.948277258"
+    },
+    {
+        "nama_motif": "kembang ar",
+        "ukuran": "220 x 115 cm",
+        "bahan_kain": "Katun Primis",
+        "jenis_pewarnaan": "Alami",
+        "kualitas": "Halus",
+        "peruntukan": "hari hari",
+        "harga": 750000.0,
+        "image_url": "133946260985012809.jpg",
+        "shopee_link": "https://shopee.co.id/kain-batik-tulis-madura-motif-sekar-jagat-bahan-katun-primis-i.58283958.948277258"
+    },
+    {
+        "nama_motif": "kembang arit",
+        "ukuran": "220 x 115 cm",
+        "bahan_kain": "Katun Primis",
+        "jenis_pewarnaan": "Alami",
+        "kualitas": "Halus",
+        "peruntukan": "hari hari",
+        "harga": 750000.0,
+        "image_url": "133946260985012809.jpg",
+        "shopee_link": "https://shopee.co.id/kain-batik-tulis-madura-motif-sekar-jagat-bahan-katun-primis-i.58283958.948277258"
+    },
+    {
+        "nama_motif": "kembang ariterr",
+        "ukuran": "220 x 115 cm",
+        "bahan_kain": "Katun Primis",
+        "jenis_pewarnaan": "Alami",
+        "kualitas": "Halus",
+        "peruntukan": "hari hari",
+        "harga": 850000.0,
+        "image_url": "image_3.jpg",
+        "shopee_link": "https://shopee.co.id/kain-batik-tulis-madura-motif-sekar-jagat-bahan-katun-primis-i.58283958.948277258"
+    }
+]

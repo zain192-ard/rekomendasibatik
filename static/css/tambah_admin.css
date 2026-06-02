@@ -1,0 +1,140 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+}
+.container {
+  width: min(400px, calc(100% - 24px));
+  max-width: 400px;
+  background: #fff;
+  padding: 30px;
+  margin: 80px auto;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+h1 {
+  text-align: center;
+  margin-bottom: 25px;
+}
+input,
+textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+textarea {
+  resize: vertical;
+  height: 80px;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  background: #8b4513;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+button:hover {
+  background: #a0522d;
+}
+a {
+  display: block;
+  text-align: center;
+  margin-top: 15px;
+  text-decoration: none;
+  color: #555;
+}
+
+/* Error message styling */
+.error-message {
+  color: #dc3545;
+  font-size: 13px;
+  display: block;
+  margin-bottom: 10px;
+  margin-top: -5px;
+  font-weight: bold;
+}
+
+/* === CSS RESPONSIVE === */
+/* Tablet */
+@media (max-width: 1024px) {
+  .container {
+    max-width: 350px;
+    padding: 25px;
+    margin: 60px auto;
+  }
+
+  h1 {
+    font-size: 1.8em;
+  }
+}
+
+/* Mobile Large */
+@media (max-width: 768px) {
+  body {
+    padding: 10px;
+  }
+
+  .container {
+    width: min(400px, calc(100% - 24px));
+    max-width: 400px;
+    padding: 20px;
+    margin: 40px auto;
+  }
+
+  h1 {
+    font-size: 1.5em;
+    margin-bottom: 20px;
+  }
+
+  input {
+    padding: 12px;
+    margin-bottom: 12px;
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+
+  button {
+    padding: 12px;
+    font-size: 16px;
+  }
+
+  a {
+    margin-top: 12px;
+    font-size: 0.9em;
+  }
+}
+
+/* Mobile Small */
+@media (max-width: 480px) {
+  .container {
+    width: min(400px, calc(100% - 20px));
+    max-width: 400px;
+    padding: 15px;
+    margin: 20px auto;
+  }
+
+  h1 {
+    font-size: 1.3em;
+    margin-bottom: 15px;
+  }
+
+  input {
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  button {
+    padding: 10px;
+    font-size: 15px;
+  }
+
+  a {
+    margin-top: 10px;
+    font-size: 0.85em;
+  }
+}

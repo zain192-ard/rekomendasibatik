@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Batik - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/edit_batik.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-global.css') }}" />
+  </head>
+
+  <body>
+    <div class="form-container">
+      <!-- TITLE -->
+      <div class="page-title">
+        <h1>Edit Data Batik</h1>
+        <span></span>
+      </div>
+
+      <form action="{{ url_for('edit_batik', id=batik.id) }}" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+          <label>Nama Motif</label>
+          <input type="text" name="nama_motif" value="{{ batik.nama_motif }}" required />
+        </div>
+
+        <div class="form-group">
+          <label>Ukuran (Meter)</label>
+          <input type="text" name="ukuran" value="{{ batik.ukuran }}" required />
+        </div>
+
+        <div class="form-group">
+          <label>Bahan Kain</label>
+          <input type="text" name="bahan_kain" value="{{ batik.bahan_kain }}" required />
+        </div>
+
+        <div class="form-group">
+          <label>Jenis Pewarnaan</label>
+          <input type="text" name="jenis_pewarnaan" value="{{ batik.jenis_pewarnaan }}" required />
+        </div>
+
+        <div class="form-group">
+          <label>Kualitas</label>
+          <input type="text" name="kualitas" value="{{ batik.kualitas }}" required />
+        </div>
+
+        <div class="form-group">
+          <label>Harga</label>
+          <input type="number" name="harga" value="{{ batik.harga }}" required />
+        </div>
+
+        <div class="form-group">
+          <label>Peruntukan</label>
+          <input type="text" name="peruntukan" value="{{ batik.peruntukan }}" required />
+        </div>
+
+        <div class="form-group">
+          <label>Warna Dominan</label>
+          <input type="text" name="warna_dominan" value="{{ batik.warna_dominan }}" required />
+        </div>
+
+        <div class="form-group">
+          <label>Deskripsi</label>
+          <textarea name="deskripsi" required>{{ batik.deskripsi }}</textarea>
+        </div>
+
+        <!-- IMAGE (FIXED) -->
+        <div class="form-group">
+          <label>Gambar Produk</label>
+
+          <div class="image-box">
+            {% if batik.image_url %}
+            <img src="{{ url_for('static', filename='image/' + batik.image_url) if batik.image_url else url_for('static', filename='image/logo.png') }}" />
+            <div class="image-note">Upload gambar baru jika ingin mengganti gambar lama</div>
+            {% else %}
+            <div class="image-note">Belum ada gambar</div>
+            {% endif %}
+          </div>
+
+          <input type="file" name="gambar" accept="image/*" />
+        </div>
+
+        <div class="form-group">
+          <label>Link Shopee</label>
+          <input type="text" name="shopee_link" value="{{ batik.shopee_link }}" />
+        </div>
+
+        <div class="form-group">
+          <label>Link Tokopedia</label>
+          <input type="text" name="tokopedia_link" value="{{ batik.tokopedia_link }}" />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="submit-button">Simpan Perubahan</button>
+          <a href="{{ url_for('admin_dashboard') }}" class="cancel-link">Batal</a>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>

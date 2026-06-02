@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beranda</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/welcome.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-global.css') }}" />
+  </head>
+  <body>
+    <header class="main-header">
+      <a href="{{ url_for('welcome') }}" class="logo">
+        <!-- Pastikan path logo benar -->
+        <img src="{{ url_for('static', filename='logo/logobatik.png') }}" alt="Logo" />
+      </a>
+      <nav>
+        <!-- Tombol Hamburger ditambahkan di sini -->
+        <button class="hamburger-menu" id="hamburger-btn" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <!-- ID ditambahkan ke UL untuk target JavaScript -->
+        <ul id="nav-links">
+          <li><a href="{{ url_for('katalog') }}">Produk Kami</a></li>
+          <li><a href="{{ url_for('kontak') }}">Kontak</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="content-wrapper">
+      <div class="slideshow-container">
+        <img class="slide active" src="{{ url_for('static', filename='galeri/galeri1.png') }}" alt="galeri1" />
+        <img class="slide" src="{{ url_for('static', filename='galeri/galeri2.png') }}" alt="galeri2" />
+        <img class="slide" src="{{ url_for('static', filename='galeri/galeri3.png') }}" alt="galeri3" />
+        <img class="slide" src="{{ url_for('static', filename='galeri/galeri4.png') }}" alt="galeri4" />
+        <img class="slide" src="{{ url_for('static', filename='galeri/galeri5.png') }}" alt="galeri5" />
+        <img class="slide" src="{{ url_for('static', filename='galeri/galeri6.png') }}" alt="galeri6" />
+        <img class="slide" src="{{ url_for('static', filename='galeri/galeri7.png') }}" alt="galeri7" />
+        <img class="slide" src="{{ url_for('static', filename='galeri/galeri8.png') }}" alt="galeri8" />
+
+        <div class="slide-navigation">
+          <span class="slide-dot active" onclick="currentSlide(0)"></span>
+          <span class="slide-dot" onclick="currentSlide(1)"></span>
+          <span class="slide-dot" onclick="currentSlide(2)"></span>
+          <span class="slide-dot" onclick="currentSlide(3)"></span>
+          <span class="slide-dot" onclick="currentSlide(4)"></span>
+          <span class="slide-dot" onclick="currentSlide(5)"></span>
+          <span class="slide-dot" onclick="currentSlide(6)"></span>
+          <span class="slide-dot" onclick="currentSlide(7)"></span>
+        </div>
+      </div>
+
+      <div class="welcome-container">
+        <h2 class="welcome-title">Menyingkap Mahakarya Pesisir: Batik Tulis Tanjung Bumi</h2>
+        <p>
+          Di balik sapuan warna yang berani dan garis yang tegas, tersimpan sebuah tradisi yang telah melewati lintas generasi di ujung barat Pulau Madura. Batik Tulis Tanjung Bumi bukan sekadar komoditas; ia adalah identitas, kebanggaan,
+          dan bukti ketangguhan perempuan Madura.
+        </p>
+        <p>
+          Tanjung Bumi dikenal sebagai jantungnya batik Madura. Keistimewaan utamanya terletak pada teknik Gentongan. Dinamakan demikian karena kain batik direndam di dalam gentong tanah liat selama berbulan-bulan—bahkan hingga satu
+          tahun—hanya untuk mendapatkan satu warna yang sempurna.
+        </p>
+        <a href="{{ url_for('katalog') }}" class="cta-button">Lihat Produk</a>
+      </div>
+
+      <!-- Footer -->
+      <footer class="main-footer">
+        <div class="footer-content">
+          <div class="footer-section">
+            <h4>Menu</h4>
+            <ul>
+              <li><a href="{{ url_for('welcome') }}">Beranda</a></li>
+              <li><a href="{{ url_for('katalog') }}">Produk Kami</a></li>
+              <li><a href="{{ url_for('kontak') }}">Kontak</a></li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h4>Kontak</h4>
+            <p>📍 Jl. Tanjung Bumi, Bangkalan, Madura, Jawa Timur, 69156</p>
+            <p>📧 <a href="mailto:batiktanjungb@gmail.com?subject=Pertanyaan%20Batik%20Tanjung%20Bumi" onclick="setTimeout(function(){ window.location.href='{{ url_for('email_redirect') }}'; }, 900)">batiktanjungb@gmail.com</a></p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>
+            &copy;
+            <script>
+              document.write(new Date().getFullYear());
+            </script>
+            Batik Tulis Tanjung Bumi. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- JavaScript untuk fungsionalitas hamburger menu dan slideshow -->
+    <script>
+      const hamburgerBtn = document.getElementById("hamburger-btn");
+      const navLinks = document.getElementById("nav-links");
+
+      hamburgerBtn.addEventListener("click", () => {
+        // Menambah/menghapus kelas 'active' pada daftar menu
+        navLinks.classList.toggle("active");
+      });
+
+      // Slideshow functionality
+      let currentSlideIndex = 0;
+      const slides = document.querySelectorAll(".slide");
+      const dots = document.querySelectorAll(".slide-dot");
+
+      function showSlide(index) {
+        // Hide all slides
+        slides.forEach((slide) => slide.classList.remove("active"));
+        dots.forEach((dot) => dot.classList.remove("active"));
+
+        // Show current slide
+        slides[index].classList.add("active");
+        dots[index].classList.add("active");
+        currentSlideIndex = index;
+      }
+
+      function currentSlide(index) {
+        showSlide(index);
+      }
+
+      function nextSlide() {
+        currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+        showSlide(currentSlideIndex);
+      }
+
+      // Auto slide every 3 seconds
+      setInterval(nextSlide, 3000);
+
+      // Initialize first slide
+      showSlide(0);
+    </script>
+  </body>
+</html>
